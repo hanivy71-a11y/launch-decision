@@ -1,54 +1,76 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>점심값 정산기</title>
+<meta name="claude:search" content="팀 점심값을 날짜·식당·총액으로 기록하고 사람별 금액을 나눠 월별로 정산하는 페이지예요. 정부청사역(대전) 근처 점심 식당을 랜덤으로 추천하고, 평일별 점심달력과 정산 내역 복사 기능이 있어요. 파란색 모바일 화면이며 점심 도우미, 식당 추천, 더치페이 계산기로도 불려요.">
+<meta name="color-scheme" content="light dark">
 <style>
   :root{
-    --bg: #FFF6FA;
+    --bg: #F3F7FD;
     --surface: #FFFFFF;
-    --surface-soft: #FFEAF3;
-    --primary: #E0417F;
-    --primary-dark: #B72F63;
-    --primary-text: #C23E76;
-    --ink: #3A2432;
-    --muted: #8C7280;
-    --border: #F3D0E1;
-    --accent-warn: #C97B2E;
+    --surface-soft: #E4EEFC;
+    --primary: #1E63D6;
+    --primary-dark: #164FAE;
+    --primary-text: #1A56BD;
+    --ink: #1B2A3E;
+    --muted: #56677D;
+    --border: #D0DFF3;
+    --accent-warn: #A65812;
     --accent-warn-soft: #FBEBD9;
     --danger: #C1493F;
+    --field: #FCFDFF;
+    --danger-soft: #FBE4E1;
+    --on-primary: #FFFFFF;
+    --disabled-bg: #C3D4EA;
+    --disabled-ink: #4E5F75;
+    color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --bg: #241820;
-      --surface: #2E2029;
-      --surface-soft: #3A2530;
-      --primary: #F072A3;
-      --primary-dark: #F58EB6;
-      --primary-text: #F58EB6;
-      --ink: #F5E8EF;
-      --muted: #B79DAA;
-      --border: #4A3340;
+      --bg: #0F1825;
+      --surface: #182333;
+      --surface-soft: #223249;
+      --primary: #6EA8FF;
+      --primary-dark: #8DBBFF;
+      --primary-text: #8DBBFF;
+      --ink: #E9EFF8;
+      --muted: #A6B4C7;
+      --border: #34465E;
       --accent-warn: #E0A458;
       --accent-warn-soft: #4A3A24;
       --danger: #E58A80;
+      --field: #1E2B3E;
+      --danger-soft: #4A2A2E;
+      --on-primary: #0A1830;
+      --disabled-bg: #34465E;
+      --disabled-ink: #A6B4C7;
     }
   }
   :root[data-theme="dark"]{
-    --bg: #241820;
-    --surface: #2E2029;
-    --surface-soft: #3A2530;
-    --primary: #F072A3;
-    --primary-dark: #F58EB6;
-    --primary-text: #F58EB6;
-    --ink: #F5E8EF;
-    --muted: #B79DAA;
-    --border: #4A3340;
+    --bg: #0F1825;
+    --surface: #182333;
+    --surface-soft: #223249;
+    --primary: #6EA8FF;
+    --primary-dark: #8DBBFF;
+    --primary-text: #8DBBFF;
+    --ink: #E9EFF8;
+    --muted: #A6B4C7;
+    --border: #34465E;
     --accent-warn: #E0A458;
     --accent-warn-soft: #4A3A24;
     --danger: #E58A80;
+      --field: #1E2B3E;
+      --danger-soft: #4A2A2E;
+      --on-primary: #0A1830;
+      --disabled-bg: #34465E;
+      --disabled-ink: #A6B4C7;
   }
+  :root[data-theme="light"]{ color-scheme: light; }
+  :root[data-theme="dark"]{ color-scheme: dark; }
+  .hidden{ display:none !important; }
   *{ box-sizing: border-box; }
   html,body{ margin:0; padding:0; height:100%; }
   html{ scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -175,14 +197,14 @@
     border: 1px solid var(--border);
     border-radius: 9px;
     font-size: 14.5px;
-    background: #FFFDFE;
+    background: var(--field);
     color: var(--ink);
     font-family: inherit;
   }
   input:focus, select:focus{
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(224,65,127,0.12);
+    box-shadow: 0 0 0 3px rgba(30,99,214,0.12);
   }
   input[type="number"]{ font-variant-numeric: tabular-nums; }
   .amount-field{ position: relative; }
@@ -215,7 +237,7 @@
     padding: 3px 3px 3px 10px;
     border: 1px solid var(--border);
     border-radius: 9px;
-    background: #FFFDFE;
+    background: var(--field);
   }
   .member-chip.checked{
     background: var(--surface-soft);
@@ -253,7 +275,7 @@
     line-height:1;
     cursor:pointer;
   }
-  .member-chip .remove-x:hover{ background: #FBDCE9; color: var(--danger); }
+  .member-chip .remove-x:hover{ background: var(--danger-soft); color: var(--danger); }
   .member-chip.ephemeral{ opacity: 0.75; }
   .add-member-row{ margin-bottom: 14px; }
   .add-member-btn{
@@ -282,7 +304,7 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .add-member-form .confirm-btn{ background: var(--primary); color:#fff; }
+  .add-member-form .confirm-btn{ background: var(--primary); color: var(--on-primary); }
   .add-member-form .confirm-btn:hover{ background: var(--primary-dark); }
   .add-member-form .cancel-btn{ background: var(--surface-soft); color: var(--muted); }
 
@@ -372,18 +394,18 @@
     border: none;
     border-radius: 10px;
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
   }
   .btn-primary:hover{ background: var(--primary-dark); }
-  .btn-primary:disabled{ background: #E9C6D6; cursor:not-allowed; }
+  .btn-primary:disabled{ background: var(--disabled-bg); color: var(--disabled-ink); cursor:not-allowed; }
   .btn-ghost{
     padding: 13px 16px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: #fff;
+    background: var(--surface);
     color: var(--muted);
     font-size: 14px;
     font-weight: 600;
@@ -498,7 +520,7 @@
     bottom: 24px;
     transform: translateX(-50%);
     background: var(--ink);
-    color: #fff;
+    color: var(--bg);
     padding: 10px 18px;
     border-radius: 20px;
     font-size: 13px;
@@ -519,7 +541,8 @@
     padding: 4px;
   }
   .tab-btn{
-    flex: 1;
+    flex: 1 1 auto;
+    white-space: nowrap;
     border: none;
     background: transparent;
     color: var(--muted);
@@ -531,7 +554,7 @@
   }
   .tab-btn.active{
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
   }
   .tab-panel{ display:none; }
   .tab-panel.active{ display:block; }
@@ -549,7 +572,7 @@
   }
   .filter-chip{
     border: 1px solid var(--border);
-    background: #FFFDFE;
+    background: var(--field);
     color: var(--muted);
     font-size: 12px;
     font-weight: 700;
@@ -560,7 +583,7 @@
   .filter-chip.active{
     background: var(--primary);
     border-color: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
   }
   .random-btn{
     width: 100%;
@@ -568,7 +591,7 @@
     border: none;
     border-radius: 10px;
     background: var(--accent-warn);
-    color: #fff;
+    color: var(--on-primary);
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
@@ -589,7 +612,7 @@
     border-radius: 10px;
     text-decoration: none;
     color: var(--ink);
-    background: #FFFDFE;
+    background: var(--field);
     transition: box-shadow .15s, border-color .15s;
   }
   .restaurant-card:hover{ border-color: var(--primary); }
@@ -649,7 +672,7 @@
     white-space: nowrap;
     box-shadow: 0 1px 4px rgba(0,0,0,.35);
   }
-  .nm-pin.nm-hq{ background: #E0417F; }
+  .nm-pin.nm-hq{ background: #1E63D6; }
   .nm-pin.nm-pick{ background: #C97B2E; }
   .mini-map{
     display:block;
@@ -676,7 +699,7 @@
   .near-search input{ flex:1; }
   .near-search button{
     border:none; border-radius:9px; padding:0 16px; font-size:13.5px; font-weight:700;
-    background: var(--primary); color:#fff; cursor:pointer;
+    background: var(--primary); color: var(--on-primary); cursor:pointer;
   }
   .near-empty{ font-size:13px; color: var(--muted); text-align:center; padding:14px 0 4px; }
   .share-box{
@@ -686,18 +709,93 @@
   .share-title{ font-size: 12.5px; font-weight: 800; color: var(--primary-text); margin-bottom: 8px; }
   .share-box textarea{
     width:100%; min-height: 78px; padding: 9px 10px; border: 1px solid var(--border);
-    border-radius: 9px; font-size: 13px; font-family: inherit; background: #FFFDFE; color: var(--ink);
+    border-radius: 9px; font-size: 13px; font-family: inherit; background: var(--field); color: var(--ink);
     resize: vertical;
   }
   .share-row{ display:flex; gap:6px; margin-top:8px; }
   .share-row button{
     flex:1; padding: 9px; border:none; border-radius: 9px; font-size:13px; font-weight:700; cursor:pointer;
-    background: var(--primary); color:#fff;
+    background: var(--primary); color: var(--on-primary);
   }
   .share-row button.ghost{ background: var(--surface); color: var(--muted); border:1px solid var(--border); flex: 0 0 auto; padding: 9px 14px; }
   .share-saved{ font-size: 12.5px; color: var(--ink); line-height: 1.6; margin-bottom: 8px; }
   .share-saved a{ color: var(--primary-text); font-weight:700; }
   .share-loc{ font-size: 11.5px; color: var(--muted); }
+  .today-banner{
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px;
+    padding: 11px 12px; margin-bottom: 14px; border-radius: 12px;
+    background: var(--surface-soft); border: 1px solid var(--border);
+  }
+  .tb-label{ font-size: 11.5px; font-weight: 800; color: var(--primary-text); width: 100%; }
+  .tb-name{ font-size: 15px; font-weight: 800; }
+  .tb-sub{ font-size: 12px; color: var(--muted); flex: 1; min-width: 0; }
+  .today-banner button{
+    border: none; background: var(--primary); color: var(--on-primary);
+    border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  :root{ --z-gov:#1E63D6; --z-emart:#D98A1F; --z-sunsa:#2E9A6B; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --z-gov:#8DBBFF; --z-emart:#E8AE5C; --z-sunsa:#6CCB9F; } }
+  :root[data-theme="dark"]{ --z-gov:#8DBBFF; --z-emart:#E8AE5C; --z-sunsa:#6CCB9F; }
+  .z-gov{ --z: var(--z-gov); } .z-emart{ --z: var(--z-emart); } .z-sunsa{ --z: var(--z-sunsa); }
+  .cal-legend{ display:flex; flex-wrap:wrap; gap:6px 12px; margin: 4px 0 12px; font-size: 12px; color: var(--ink); font-weight: 700; }
+  .cal-legend span::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:3px; background: var(--z); margin-right:5px; vertical-align:-1px; }
+  .cal-legend .lg-off::before{ background: var(--danger); }
+  .cal-view{ display:flex; gap:6px; margin-bottom: 12px; }
+  .cal-view button{ flex:1; padding:8px; border-radius:10px; border:1px solid var(--border); background: var(--field); color: var(--ink); font: inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .cal-view button.on{ background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .cal-grid{ display:grid; grid-template-columns: repeat(5, 1fr); gap:4px; margin-bottom: 4px; }
+  .cal-grid .gh{ text-align:center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 2px 0; }
+  .cal-cell{ border:1px solid var(--border); border-top: 4px solid var(--z, var(--border)); border-radius: 8px; background: var(--field); color: var(--ink);
+    padding: 5px 4px 6px; min-height: 74px; font: inherit; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .cal-cell .cd{ font-size: 12px; font-weight: 800; color: var(--primary-text); }
+  .cal-cell .cn{ font-size: 11.5px; font-weight: 800; line-height: 1.25; word-break: keep-all; overflow-wrap:anywhere;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .cal-cell .cp{ font-size: 10.5px; color: var(--muted); margin-top:auto; }
+  .cal-cell.today{ box-shadow: 0 0 0 2px var(--primary); }
+  .cal-cell.past{ opacity: .55; }
+  .cal-cell.off{ background: var(--danger-soft); border-top-color: var(--danger); cursor: default; }
+  .cal-cell.empty{ visibility: hidden; }
+  .cal-grid-week{ font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 10px 2px 4px; }
+  .cal-grid-week:first-child{ margin-top: 0; }
+  .cal-day{ border-left: 4px solid var(--z, var(--border)) !important; }
+  .cal-zone{ font-size: 10.5px; font-weight: 800; color: var(--z); margin-right: 4px; }
+  .cal-price{ font-size: 12px; color: var(--ink); font-weight: 700; }
+  .cal-week{ font-size: 12px; font-weight: 800; color: var(--muted); margin: 16px 2px 6px; }
+  .cal-week:first-child{ margin-top: 0; }
+  .cal-day{
+    border: 1px solid var(--border); border-radius: 12px; background: var(--field);
+    margin-bottom: 8px; overflow: hidden;
+  }
+  .cal-day.today{ border-color: var(--primary); box-shadow: 0 0 0 2px var(--surface-soft); }
+  .cal-day.past .cal-main, .cal-day.past .cal-date{ opacity: .6; }
+  .cal-day.off{ background: var(--danger-soft); }
+  .cal-day-top{
+    display:flex; align-items:center; gap: 12px; width: 100%;
+    padding: 11px 12px; background: none; border: none; color: var(--ink);
+    font: inherit; text-align: left; cursor: pointer;
+  }
+  .cal-day.off .cal-day-top{ cursor: default; }
+  .cal-date{ width: 40px; text-align: center; flex-shrink: 0; display:flex; flex-direction:column; }
+  .cal-date .dnum{ font-size: 18px; font-weight: 800; color: var(--primary-text); line-height: 1.1; }
+  .cal-date .dwk{ font-size: 11px; color: var(--muted); font-weight: 700; }
+  .cal-main{ flex: 1; min-width: 0; display:flex; flex-direction:column; gap: 2px; }
+  .cal-name{ font-size: 14.5px; font-weight: 800; }
+  .cal-sub{ font-size: 12px; color: var(--muted); }
+  .cal-badge{
+    font-size: 10.5px; font-weight: 800; background: var(--primary); color: var(--on-primary);
+    border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px;
+  }
+  .cal-arrow{ color: var(--muted); font-size: 10px; transition: transform .15s; }
+  .cal-day.open .cal-arrow{ transform: rotate(180deg); }
+  .cal-detail{ display:none; padding: 0 12px 12px 64px; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
+  .cal-day.open .cal-detail{ display:block; }
+  .cal-actions{ display:flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .cal-actions a, .cal-actions button{
+    border: 1px solid var(--primary); border-radius: 9px; padding: 7px 12px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+    background: var(--surface); color: var(--primary-text); font-family: inherit;
+  }
+  .cal-actions button{ background: var(--primary); color: var(--on-primary); }
   .near-btn{
     display:block; width:100%; margin-top:10px; padding:12px;
     background: var(--surface); color: var(--primary);
@@ -752,7 +850,7 @@
     font-size: 13px;
     font-weight: 700;
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
     cursor: pointer;
   }
   .manage-add-row button:hover{ background: var(--primary-dark); }
@@ -783,7 +881,7 @@
     line-height:1;
     cursor:pointer;
   }
-  .manage-row .remove-x:hover{ background: #FBDCE9; color: var(--danger); }
+  .manage-row .remove-x:hover{ background: var(--danger-soft); color: var(--danger); }
   .btn-danger-outline{
     width: 100%;
     margin-top: 12px;
@@ -810,6 +908,7 @@
 
   <div class="tabbar">
     <button class="tab-btn active" data-tab="discover">오늘 뭐먹지</button>
+    <button class="tab-btn" data-tab="calendar">점심달력</button>
     <button class="tab-btn" data-tab="input">점심값 정산기</button>
     <button class="tab-btn" data-tab="history">정산내역</button>
   </div>
@@ -818,6 +917,7 @@
     <section class="card">
       <h2>오늘 뭐 먹지?</h2>
       <p class="discover-sub">정부청사역(대전) 반경 1km 점심 맛집 + 우리 팀이 다녀온 곳 중에서 골라드려요</p>
+      <div class="today-banner hidden" id="todayBanner"></div>
       <div class="filter-row" id="filterRow"></div>
       <button class="random-btn" id="randomPickBtn">랜덤으로 골라주세요</button>
       <div class="random-result" id="randomResult"></div>
@@ -841,6 +941,22 @@
     </section>
   </div>
 
+  <div class="tab-panel" id="tab-calendar">
+    <div class="month-nav month-nav-inline">
+      <button id="calPrev" aria-label="이전 달">‹ 이전달</button>
+      <span id="calMonthLabel">-</span>
+      <button id="calNext" aria-label="다음 달">다음달 ›</button>
+    </div>
+    <section class="card">
+      <h2>점심달력</h2>
+      <p class="discover-sub">정부청사 인근 평일 점심 계획이에요. 칸을 누르면 영업시간·주소·4~5인 팁과 지도가 펼쳐져요.</p>
+      <div class="cal-legend"><span class="z-gov">정부청사 인근</span><span class="z-emart">이마트 인근</span><span class="z-sunsa">선사 인근</span><span class="lg-off">공휴일</span></div>
+      <div class="cal-view"><button type="button" data-view="grid">주간표</button><button type="button" data-view="list">목록</button></div>
+      <div id="calList"></div>
+      <p class="split-hint" id="calNote"></p>
+    </section>
+  </div>
+
   <div class="tab-panel" id="tab-input">
 
   <section class="card">
@@ -856,6 +972,7 @@
     <div class="field">
       <label class="label-text">식당</label>
       <input type="text" id="restaurantInput" placeholder="예: 본가김치찌개">
+      <p class="split-hint hidden" id="calHint">📅 점심달력에 정해진 식당이에요. 다른 곳이면 바꿔 쓰세요.</p>
     </div>
     <div class="field">
       <label class="label-text">총액</label>
@@ -957,11 +1074,10 @@
 <script>
 (function(){
   const INITIAL_MEMBERS = [
-    { name:"이희재", defaultChecked:true,  custom:false },
     { name:"이병열", defaultChecked:true,  custom:false },
     { name:"한규호", defaultChecked:true,  custom:false },
-    { name:"김윤정", defaultChecked:true,  custom:false },
     { name:"김현주", defaultChecked:true,  custom:false },
+    { name:"강선경", defaultChecked:true,  custom:false },
     { name:"조지훈", defaultChecked:false, custom:false },
     { name:"백승민", defaultChecked:false, custom:false },
     { name:"이영민", defaultChecked:false, custom:false }
@@ -1477,10 +1593,244 @@
     if(useNaver) renderNaverMap(pick);
     bindShareBox(pick);
   }
+  // ===== 점심달력 데이터 =====
+  // 새 달은 아래 "ADD_NEXT_MONTH_ABOVE" 줄 바로 위에 같은 모양으로 추가해요.
+  // days: 날짜 -> { n:식당, z:권역(gov 정부청사/emart 이마트/sunsa 선사), t:종류, m:추천메뉴, pr:인당가격, d:청사 도보거리(m),
+  //                h:영업시간, a:주소, tip:4~5인 팁, cid:구글지도 id, p:전화 } 또는 { off:"휴무 사유" }
+  const LUNCH_CALENDAR = {
+    "2026-12": {
+      note: "기준: 정부대전청사 반경 1km(이마트·선사·정부청사 인근, 시청 쪽 제외), 4~5명 식사. 가격·영업시간은 2026-12-10 조사 기준이라 연말엔 달라질 수 있어요.",
+      days: {
+      "2026-12-10": {"n": "동원칼국수", "z": "emart", "t": "한식·면", "m": "바지락칼국수 + 두부두루치기·수육", "pr": 11000, "d": 450, "h": "11:00~22:00", "a": "대전 서구 청사서로54번길 11", "tip": "4~5인 두루치기+칼국수 셰어 최적", "cid": "17867872803224918747"},
+      "2026-12-11": {"n": "동천홍", "z": "gov", "t": "중식", "m": "사천탕면·잡채밥 + 탕수육/군만두(셰어)", "pr": 13000, "d": 450, "h": "11:30~15:00 / 17:10~20:50", "a": "대전 서구 청사로123번길 25", "tip": "예약 권장, 4~5인 단체석 원활", "cid": "7224194526212381959"},
+      "2026-12-14": {"n": "쌍둥이수육국밥 선사점", "z": "sunsa", "t": "한식·국밥", "m": "수육국밥·순대국밥 (계란후라이·김치전 셀프)", "pr": 10000, "d": 600, "h": "10:00~22:00", "a": "대전 서구 월평3동 청사서로 8 1층", "tip": "4~5인 가성비 최고, 예약 가능", "cid": "7562366334328685679"},
+      "2026-12-15": {"n": "톳톳", "z": "gov", "t": "베트남", "m": "소고기 쌀국수·분짜 (세트 셰어)", "pr": 12000, "d": 450, "h": "11:00~21:00", "a": "대전 서구 대덕대로249번길 15", "tip": "4~5인 테이블 이용 가능", "cid": "13969052188095567621"},
+      "2026-12-16": {"n": "묵은정", "z": "gov", "t": "한식", "m": "묵은지갈비찌개(전골) + 물총칼국수", "pr": 12000, "d": 500, "h": "11:00~21:30", "a": "대전 서구 둔산동 1209", "tip": "4~5인 전골 주문 적합, 예약 가능", "cid": "18372999672130651072"},
+      "2026-12-17": {"n": "한밭경양식", "z": "emart", "t": "양식", "m": "경양식돈까스(+미니국수)·모듬정식", "pr": 11500, "d": 550, "h": "점심·저녁 영업", "a": "대전 서구 청사서로 12 202호", "tip": "4~5인 테이블 이용 편함", "cid": "5271333440930766996"},
+      "2026-12-18": {"n": "선사항아리보쌈", "z": "sunsa", "t": "한식", "m": "점심특선 보쌈정식 (+된장찌개)", "pr": 12000, "d": 750, "h": "11:30~22:00", "a": "대전 서구 월평북로 90 1층", "tip": "4~5인 단체석·예약·주차 완비", "cid": "3196092914561643616"},
+      "2026-12-21": {"n": "원조태평소국밥 둔산점", "z": "emart", "t": "한식·국밥", "m": "소국밥·소내장탕 (+육사시미/갈비찜)", "pr": 10000, "d": 750, "h": "09:00~02:00", "a": "대전 서구 둔산로31번길 52", "tip": "회전율 매우 빠름, 4~5인 원활", "cid": "14230975827119410196"},
+      "2026-12-22": {"n": "원산시도삭면 대전둔산점", "z": "gov", "t": "중식", "m": "도삭면·짜장도삭면 + 꿔바로우/딤섬", "pr": 11000, "d": 650, "h": "11:30~15:00 / 17:00~21:30", "a": "대전 서구 둔지로 11 2층", "tip": "4~5인 요리 셰어 좋음, 예약 가능", "cid": "1502305037346427658"},
+      "2026-12-23": {"n": "정든밥", "z": "emart", "t": "한식", "m": "속초 씨앗젓갈비빔밥 (+미역국/동치미)", "pr": 11000, "d": 700, "h": "11:30~21:00", "a": "대전 서구 둔산로31번길 72", "tip": "예약 가능, 깔끔한 건강식 한상", "cid": "14332906468937953364", "p": "0507-1387-5243"},
+      "2026-12-24": {"n": "김치찜의 정석", "z": "sunsa", "t": "한식", "m": "묵은지 김치찜·김치찌개 (밥·라면사리 무한)", "pr": 10000, "d": 850, "h": "10:00~21:00", "a": "대전 서구 월평동 672", "tip": "4~5인 김치찜+찌개 셰어 가성비 우수", "cid": "6022690067487319939"},
+      "2026-12-25": {"off": "성탄절"},
+      "2026-12-28": {"n": "촌놈밥상", "z": "sunsa", "t": "한식", "m": "제육볶음·돈까스·가정식 백반", "pr": 10000, "d": 700, "h": "11:00~21:30", "a": "대전 서구 월평동 241 105호", "tip": "정갈한 한식, 4~5인 식사 원활", "cid": "15166885324533480731", "p": "010-9319-0487"},
+      "2026-12-29": {"n": "토미야", "z": "emart", "t": "일식", "m": "토리텐 붓카케우동·덴뿌라우동·돈까스", "pr": 10000, "d": 550, "h": "11:00~19:30 (일 휴무)", "a": "대전 서구 청사서로 14", "tip": "웨이팅 김(11:20 이전 출발 권장)", "cid": "9665831246248392383", "p": "042-471-1153"},
+      "2026-12-30": {"n": "부산면관 둔산직영점", "z": "gov", "t": "한식·면", "m": "수제직화짬뽕순두부·강황밀면·돈까스", "pr": 10500, "d": 550, "h": "10:00~22:00", "a": "대전 서구 둔산동 1308", "tip": "밥 무한리필, 예약 가능, 4~5인 적합", "cid": "15592322302426512555"},
+      "2026-12-31": {"n": "사리원면옥 대전둔산본점", "z": "emart", "t": "한식·면", "m": "평양물냉면·갈비탕 + 왕손만두", "pr": 13000, "d": 700, "h": "10:00~22:00", "a": "대전 서구 둔산로31번길 77 2층", "tip": "매장 넓고 4~5인 예약/단체석 완비", "cid": "5012355389338787026"},
+      }
+    },
+    "2027-01": {
+      note: "1/15까지 미리 정해둔 일정이에요. 나머지 날짜는 12/29에 1월 달력을 확인받은 뒤 채워요. 가격·영업시간은 2026-12-10 조사 기준이에요.",
+      days: {
+      "2027-01-01": {"off": "신정"},
+      "2027-01-04": {"n": "설천순대국밥", "z": "emart", "t": "한식·국밥", "m": "우거지 순대국밥 + 감자전/비빔막국수", "pr": 10000, "d": 800, "h": "05:00~24:00", "a": "대전 서구 둔산로51번길 66", "tip": "예약 가능, 4~5인 감자전 곁들이기 좋음", "cid": "6921340581010818252", "p": "042-482-4801"},
+      "2027-01-05": {"n": "소코아 대전 둔산점", "z": "gov", "t": "일식", "m": "소코카츠·에비카츠카레·소코동", "pr": 12500, "d": 650, "h": "11:30~21:00", "a": "대전 서구 대덕대로233번길 17", "tip": "회전율 빠름, 5인은 오픈 직후 권장", "cid": "10836560377651922692"},
+      "2027-01-06": {"n": "박선희황태어글탕 월평점", "z": "sunsa", "t": "한식", "m": "황태어글탕·황태전복어글탕·불낙불고기", "pr": 11000, "d": 800, "h": "점심·저녁 영업", "a": "대전 서구 월평동 282-4", "tip": "속 편한 보양·해장 점심, 4~5인 적합", "cid": "14519099793857179434", "p": "042-482-7003"},
+      "2027-01-07": {"n": "학짬뽕 대전점", "z": "sunsa", "t": "중식", "m": "학짬뽕밥·중화비빔밥 + 탕수육", "pr": 10500, "d": 850, "h": "10:30~15:00 / 16:30~20:00 (일 휴무)", "a": "대전 서구 월평동 671", "tip": "예약 가능, 점심 피크 전 방문 추천", "cid": "8091385606717345960"},
+      "2027-01-08": {"n": "한뽕", "z": "gov", "t": "한식", "m": "갈비탕·감자탕 (실비김치 곁들임)", "pr": 11000, "d": 500, "h": "점심·저녁 영업", "a": "대전 서구 둔산동 1210", "tip": "4~5인 감자탕/갈비탕 선택 가능", "cid": "1183858597383024934"},
+      "2027-01-11": {"n": "갓지동", "z": "gov", "t": "일식", "m": "수제 등심/안심 돈까스·덮밥", "pr": 11000, "d": 550, "h": "점심·저녁 영업", "a": "대전 서구 둔산동 1310", "tip": "가성비 돈까스, 빠른 식사 가능", "cid": "17968524864912378389"},
+      "2027-01-12": {"n": "타츠진우동", "z": "gov", "t": "일식", "m": "미소부타우동·붓카케우동·자루우동", "pr": 11500, "d": 450, "h": "11:00~20:00", "a": "대전 서구 대덕대로249번길 15", "tip": "자가제면, 피크타임 전 방문 추천", "cid": "10050799668929105583"},
+      "2027-01-13": {"n": "동원칼국수", "z": "emart", "t": "한식·면", "m": "바지락칼국수 + 두부두루치기·수육", "pr": 11000, "d": 450, "h": "11:00~22:00", "a": "대전 서구 청사서로54번길 11", "tip": "4~5인 두루치기+칼국수 셰어 최적", "cid": "17867872803224918747"},
+      "2027-01-14": {"n": "쌍둥이수육국밥 선사점", "z": "sunsa", "t": "한식·국밥", "m": "수육국밥·순대국밥 (계란후라이·김치전 셀프)", "pr": 10000, "d": 600, "h": "10:00~22:00", "a": "대전 서구 월평3동 청사서로 8 1층", "tip": "4~5인 가성비 최고, 예약 가능", "cid": "7562366334328685679"},
+      "2027-01-15": {"n": "선사항아리보쌈", "z": "sunsa", "t": "한식", "m": "점심특선 보쌈정식 (+된장찌개)", "pr": 12000, "d": 750, "h": "11:30~22:00", "a": "대전 서구 월평북로 90 1층", "tip": "4~5인 단체석·예약·주차 완비", "cid": "3196092914561643616"},
+      }
+    },
+    // ADD_NEXT_MONTH_ABOVE
+  };
+
+  const CAL_WD = ["일","월","화","수","목","금","토"];
+  let calMonthKey = monthKeyOf(new Date());
+  let autoFilledName = "";
+
+  function calMapUrl(name){
+    return "https://map.naver.com/p/search/" + encodeURIComponent(String(name).split(" (")[0] + " 대전 둔산");
+  }
+  function calEntryFor(date){
+    const md = LUNCH_CALENDAR[String(date).slice(0, 7)];
+    const e = md && md.days ? md.days[date] : null;
+    return (e && e.n) ? e : null;
+  }
+  const ZONE_LABEL = { gov:"정부청사", emart:"이마트", sunsa:"선사" };
+  let calView = "grid";
+  try { calView = localStorage.getItem("lunch-settlement:calView") || "grid"; } catch(err) {}
+  function calWon(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function shortName(n){ return String(n).replace(/\s*(대전둔산본점|대전둔산점|대전둔산직영점|둔산직영점|대전 둔산점|둔산점|선사점|월평점|대전점)$/, ""); }
+  function setCalView(v){
+    calView = v;
+    try { localStorage.setItem("lunch-settlement:calView", v); } catch(err) {}
+    renderCalendar();
+  }
+  function renderCalendar(openDate){
+    const box = document.getElementById("calList");
+    const note = document.getElementById("calNote");
+    document.getElementById("calMonthLabel").textContent = monthLabelOf(calMonthKey);
+    document.querySelectorAll(".cal-view button").forEach(b => b.classList.toggle("on", b.dataset.view === calView));
+    const data = LUNCH_CALENDAR[calMonthKey];
+    if(!data || !data.days){
+      box.innerHTML = '<p class="empty-state">아직 ' + monthLabelOf(calMonthKey) + ' 점심달력이 없어요.<br>매월 29일에 다음 달 달력을 만들어 확인받은 뒤 넣어요.</p>';
+      note.textContent = "";
+      return;
+    }
+    const today = dateStr(new Date());
+    const dates = Object.keys(data.days).sort();
+    const weekOf = date => {
+      const [yy, mm, dd] = date.split("-").map(Number);
+      const dow = new Date(yy, mm-1, dd).getDay();
+      return new Date(yy, mm-1, dd - ((dow + 6) % 7));
+    };
+    const weekLabel = mon => {
+      const fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
+      const thisWeek = today >= dateStr(mon) && today <= dateStr(fri);
+      return (mon.getMonth()+1) + '/' + mon.getDate() + ' ~ ' + (fri.getMonth()+1) + '/' + fri.getDate() + (thisWeek ? ' · 이번 주' : '');
+    };
+    let html = "";
+    if(calView === "grid"){
+      const weeks = [];
+      dates.forEach(date => {
+        const wk = dateStr(weekOf(date));
+        if(!weeks.length || weeks[weeks.length-1].key !== wk) weeks.push({ key: wk, mon: weekOf(date) });
+      });
+      weeks.forEach((w, i) => {
+        html += '<div class="cal-grid-week">' + weekLabel(w.mon) + '</div><div class="cal-grid">';
+        if(i === 0) ["월","화","수","목","금"].forEach(d => html += '<div class="gh">' + d + '</div>');
+        for(let k = 0; k < 5; k++){
+          const d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() + k);
+          const ds = dateStr(d);
+          const e = data.days[ds];
+          if(!e){ html += '<div class="cal-cell empty"></div>'; continue; }
+          const md = (d.getMonth()+1) + '/' + d.getDate();
+          if(e.off){
+            html += '<div class="cal-cell off"><span class="cd">' + md + '</span><span class="cn">' + escapeHtml(e.off) + '</span><span class="cp">휴무</span></div>';
+            continue;
+          }
+          const cls = "cal-cell z-" + e.z + (ds === today ? " today" : "") + (ds < today ? " past" : "");
+          html += '<button type="button" class="' + cls + '" data-open="' + ds + '"><span class="cd">' + md + (ds === today ? ' 오늘' : '') + '</span>' +
+            '<span class="cn">' + escapeHtml(shortName(e.n)) + '</span><span class="cp">' + calWon(e.pr) + '원</span></button>';
+        }
+        html += '</div>';
+      });
+      box.innerHTML = html;
+      note.textContent = data.note || "";
+      box.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => {
+        calView = "list";
+        try { localStorage.setItem("lunch-settlement:calView", "list"); } catch(err) {}
+        renderCalendar(b.getAttribute("data-open"));
+      }));
+      return;
+    }
+    let lastWeek = "";
+    dates.forEach(date => {
+      const e = data.days[date];
+      const [yy, mm, dd] = date.split("-").map(Number);
+      const dow = new Date(yy, mm-1, dd).getDay();
+      const mon = weekOf(date);
+      const wk = dateStr(mon);
+      if(wk !== lastWeek){
+        lastWeek = wk;
+        html += '<div class="cal-week">' + weekLabel(mon) + '</div>';
+      }
+      const dateBlock = '<span class="cal-date"><span class="dnum">' + dd + '</span><span class="dwk">' + CAL_WD[dow] + '</span></span>';
+      if(e.off){
+        html += '<div class="cal-day off"><div class="cal-day-top">' + dateBlock + '<span class="cal-main"><span class="cal-name">' + escapeHtml(e.off) + ' · 휴무</span></span></div></div>';
+        return;
+      }
+      const cls = "cal-day z-" + e.z + (date === today ? " today" : "") + (date < today ? " past" : "") + (date === openDate ? " open" : "");
+      const gmap = e.cid ? 'https://maps.google.com/maps?cid=' + e.cid : 'https://www.google.com/maps/search/' + encodeURIComponent(e.n + ' 대전');
+      html += '<div class="' + cls + '" id="cal-' + date + '">' +
+        '<button type="button" class="cal-day-top" data-toggle="1">' + dateBlock +
+          '<span class="cal-main"><span class="cal-name">' + escapeHtml(e.n) + (date === today ? '<span class="cal-badge">오늘</span>' : '') + '</span>' +
+          '<span class="cal-sub"><span class="cal-zone">' + ZONE_LABEL[e.z] + '</span>' + escapeHtml(e.t) + ' · ' + escapeHtml(e.m) + '</span>' +
+          '<span class="cal-price">약 ' + calWon(e.pr) + '원/인 · 도보 ' + e.d + 'm</span></span><span class="cal-arrow">▼</span></button>' +
+        '<div class="cal-detail">' +
+          '<div>🕒 ' + escapeHtml(e.h || "영업시간 정보 없음") + '</div>' +
+          (e.a ? '<div>📍 ' + escapeHtml(e.a) + '</div>' : '') +
+          (e.tip ? '<div>💡 ' + escapeHtml(e.tip) + '</div>' : '') +
+          (e.p ? '<div>☎ <a href="tel:' + e.p.replace(/[^0-9]/g, "") + '">' + escapeHtml(e.p) + '</a></div>' : '') +
+          '<div class="cal-actions"><a href="' + gmap + '" target="_blank" rel="noopener">구글 지도</a>' +
+          '<a href="' + calMapUrl(e.n) + '" target="_blank" rel="noopener">네이버 지도</a>' +
+          '<button type="button" data-send="' + date + '">정산 입력하기</button></div>' +
+        '</div></div>';
+    });
+    box.innerHTML = html;
+    note.textContent = data.note || "";
+    box.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("open")));
+    box.querySelectorAll("[data-send]").forEach(b => b.addEventListener("click", () => {
+      const date = b.getAttribute("data-send");
+      const e = calEntryFor(date);
+      if(e) sendCalToInput(date, e.n);
+    }));
+    if(openDate){
+      const el = document.getElementById("cal-" + openDate);
+      if(el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+  function shiftCalMonth(delta){
+    const [y, m] = calMonthKey.split("-").map(Number);
+    calMonthKey = monthKeyOf(new Date(y, m - 1 + delta, 1));
+    renderCalendar();
+  }
+  // 달력의 날짜·식당을 정산 입력 화면으로 보냄
+  async function sendCalToInput(date, name){
+    if(editingId) resetForm();
+    const [y, m] = date.split("-").map(Number);
+    if(monthKeyOf(new Date(y, m - 1, 1)) !== currentMonthKey){
+      const delta = (y - currentMonthDate.getFullYear()) * 12 + (m - 1 - currentMonthDate.getMonth());
+      await switchMonth(delta);
+    }
+    document.getElementById("dateInput").value = date;
+    document.getElementById("restaurantInput").value = name;
+    autoFilledName = name;
+    refreshCalHint();
+    onFormChange();
+    switchTab("input");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function refreshCalHint(){
+    const cur = document.getElementById("restaurantInput").value.trim();
+    document.getElementById("calHint").classList.toggle("hidden", !(autoFilledName && cur === autoFilledName));
+  }
+  // 날짜가 바뀌면 점심달력의 그날 식당을 제안 (직접 쓴 내용이나 이미 저장된 날은 건드리지 않음)
+  function applyCalendarSuggestion(){
+    const input = document.getElementById("restaurantInput");
+    const date = document.getElementById("dateInput").value;
+    if(editingId){ autoFilledName = ""; refreshCalHint(); return; }
+    const cur = input.value.trim();
+    if(cur === "" || cur === autoFilledName){
+      const e = calEntryFor(date);
+      if(e && !entries.some(x => x.date === date)){ input.value = e.n; autoFilledName = e.n; }
+      else { input.value = ""; autoFilledName = ""; }
+    }
+    refreshCalHint();
+    onFormChange();
+  }
+  function renderTodayBanner(){
+    const box = document.getElementById("todayBanner");
+    const e = calEntryFor(dateStr(new Date()));
+    if(!e){ box.classList.add("hidden"); box.innerHTML = ""; return; }
+    box.classList.remove("hidden");
+    box.innerHTML = '<span class="tb-label">📅 오늘 점심달력</span><span class="tb-name">' + escapeHtml(e.n) + '</span>' +
+      '<span class="tb-sub">' + escapeHtml(e.m) + ' · 약 ' + Number(e.pr || 0).toLocaleString("ko-KR") + '원/인 · 도보 ' + e.d + 'm</span>' +
+      '<button type="button" id="todayBannerBtn">달력 보기</button>';
+    document.getElementById("todayBannerBtn").addEventListener("click", () => {
+      calMonthKey = monthKeyOf(new Date());
+      switchTab("calendar");
+    });
+  }
+  function initCalendar(){
+    document.getElementById("calPrev").addEventListener("click", () => shiftCalMonth(-1));
+    document.getElementById("calNext").addEventListener("click", () => shiftCalMonth(1));
+    document.querySelectorAll(".cal-view button").forEach(b => b.addEventListener("click", () => setCalView(b.dataset.view)));
+    document.getElementById("dateInput").addEventListener("change", applyCalendarSuggestion);
+    document.getElementById("restaurantInput").addEventListener("input", refreshCalHint);
+    renderTodayBanner();
+    renderCalendar();
+    applyCalendarSuggestion();
+  }
 
   function switchTab(tab){
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    if(tab === "calendar") renderCalendar();
   }
 
   let currentMonthDate = new Date();
@@ -1566,7 +1916,7 @@
   }
 
   // ---- Members master list (개인 기기에 저장 - 사용자마다 자기 브라우저에 따로 보관) ----
-  async function loadMembers(){
+  async function loadMembersBase(){
     try{
       const raw = localStorage.getItem(MEMBERS_KEY);
       masterMembers = raw ? JSON.parse(raw) : null;
@@ -1577,6 +1927,21 @@
       masterMembers = INITIAL_MEMBERS.map(m => ({...m}));
       await persistMembers();
     }
+  }
+  // 2026-12 인원 변경: 이희재·김윤정 제외, 강선경 추가 (이미 저장된 기기의 목록도 한 번만 정리. 지난 정산 내역은 그대로 둠)
+  async function loadMembers(){
+    await loadMembersBase();
+    try{
+      const flag = "lunch-settlement:migrated:members-2026-12";
+      if(localStorage.getItem(flag)) return;
+      masterMembers = masterMembers.filter(m => m.name !== "이희재" && m.name !== "김윤정");
+      if(!masterMembers.some(m => m.name === "강선경")){
+        const at = masterMembers.findIndex(m => m.name === "김현주");
+        masterMembers.splice(at > -1 ? at + 1 : masterMembers.length, 0, { name:"강선경", defaultChecked:true, custom:false });
+      }
+      await persistMembers();
+      localStorage.setItem(flag, "1");
+    } catch(e){ /* ignore */ }
   }
   async function persistMembers(){
     try{
@@ -1855,6 +2220,8 @@
 
     document.getElementById("dateInput").value = entry.date;
     document.getElementById("restaurantInput").value = entry.restaurant;
+    autoFilledName = "";
+    document.getElementById("calHint").classList.add("hidden");
     document.getElementById("totalInput").value = toDisplayNum(entry.total);
 
     updateFormModeUI();
@@ -2037,7 +2404,7 @@
     renderMembersGrid();
     renderSplitList();
     updateFormModeUI();
-    onFormChange();
+    applyCalendarSuggestion();
   }
 
   function setDateInputRange(){
@@ -2069,6 +2436,7 @@
     openEntryId = null;
     resetForm();
     await loadMonth(currentMonthKey);
+    applyCalendarSuggestion();
   }
 
   // ---- Init ----
@@ -2249,6 +2617,7 @@
     updateFormModeUI();
     onFormChange();
     await loadMonth(currentMonthKey);
+    initCalendar();
   }
 
   init();
@@ -2256,3 +2625,5 @@
 </script>
 </body>
 </html>
+
+</body></html>
