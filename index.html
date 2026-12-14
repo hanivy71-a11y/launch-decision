@@ -895,6 +895,98 @@
     cursor: pointer;
   }
   .btn-danger-outline:hover{ border-color: var(--danger); color: var(--danger); }
+
+  /* ---- 영수증 사진으로 바로 정산 ---- */
+  .app{ padding-bottom: 104px; }
+  .rcpt-fab{
+    position: fixed;
+    right: max(16px, calc(50% - 224px));
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    display:flex; align-items:center; gap:6px;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 28px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(20, 60, 130, 0.28);
+    cursor: pointer;
+  }
+  .rcpt-fab:active{ transform: scale(0.97); }
+  .rcpt-file{ position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0; }
+  .rcpt-open-btn{
+    width:100%;
+    margin: 0 0 14px;
+    padding: 12px;
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--primary-text);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .rcpt-overlay{
+    position: fixed; inset: 0;
+    z-index: 30;
+    background: rgba(10, 20, 35, 0.5);
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .rcpt-sheet{
+    width: 100%;
+    max-width: 480px;
+    max-height: 94vh;
+    max-height: 94dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .rcpt-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom: 12px; }
+  .rcpt-head h2{ margin:0; font-size: 18px; font-weight: 800; }
+  .rcpt-close{
+    width: 34px; height: 34px; border-radius: 50%;
+    border: none; background: var(--surface-soft); color: var(--muted);
+    font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  .rcpt-start p{ margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .rcpt-start .btn-primary{ width:100%; margin-bottom: 8px; }
+  .rcpt-start .btn-secondary{ background: var(--surface); color: var(--primary-text); font-size: 14px; }
+  .rcpt-photo-row{ display:flex; gap: 12px; align-items:flex-start; margin-bottom: 14px; }
+  .rcpt-photo-row img{
+    width: 72px; height: 96px; object-fit: cover;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface-soft);
+    flex-shrink: 0;
+  }
+  .rcpt-photo-info{ flex:1; min-width:0; }
+  .rcpt-status{ margin: 2px 0 8px; font-size: 13.5px; font-weight: 700; line-height: 1.45; }
+  .rcpt-status.warn{ color: var(--accent-warn); }
+  .rcpt-bar{ height: 6px; border-radius: 3px; background: var(--surface-soft); overflow:hidden; margin-bottom: 8px; }
+  .rcpt-bar span{ display:block; height:100%; width:0; background: var(--primary); transition: width .25s; }
+  .rcpt-bar.done{ display:none; }
+  .rcpt-link{
+    border:none; background:none; padding: 4px 0;
+    color: var(--primary-text); font-size: 13px; font-weight: 700;
+    text-decoration: underline; cursor:pointer;
+  }
+  .rcpt-links{ display:flex; gap: 14px; flex-wrap: wrap; }
+  .rcpt-total-input{ font-size: 22px !important; font-weight: 800; }
+  .rcpt-hint{ margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .rcpt-hint.warn{ color: var(--accent-warn); font-weight: 700; }
+  .rcpt-dup{
+    margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+    background: var(--accent-warn-soft); color: var(--accent-warn);
+    font-size: 13px; font-weight: 700; line-height: 1.45;
+  }
+  .rcpt-go{ width:100%; margin-top: 14px; }
+  .rcpt-detail{ display:block; margin: 10px auto 0; }
+  .entry-row.rcpt-new{ animation: rcptFlash 2.2s ease-out; border-radius: 10px; }
+  @keyframes rcptFlash{ 0%,40%{ background: var(--surface-soft); } 100%{ background: transparent; } }
 </style>
 </head>
 <body>
@@ -964,6 +1056,8 @@
       <h2 id="formHeading">오늘 점심 입력</h2>
       <button class="cancel-edit-btn" id="cancelEditBtn">수정 취소</button>
     </div>
+
+    <button type="button" class="rcpt-open-btn" id="rcptOpenBtn">📷 영수증 찍어서 바로 정산하기</button>
 
     <div class="field">
       <label class="label-text">날짜</label>
@@ -1070,6 +1164,61 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<!-- 영수증 사진으로 바로 정산 -->
+<button type="button" class="rcpt-fab" id="rcptFab" aria-label="영수증 사진으로 정산">📷 영수증 정산</button>
+<input type="file" accept="image/*" capture="environment" id="rcptCameraInput" class="rcpt-file" tabindex="-1" aria-hidden="true">
+<input type="file" accept="image/*" id="rcptAlbumInput" class="rcpt-file" tabindex="-1" aria-hidden="true">
+<div class="rcpt-overlay hidden" id="rcptOverlay" role="dialog" aria-modal="true" aria-labelledby="rcptTitle">
+  <div class="rcpt-sheet" id="rcptSheet">
+    <div class="rcpt-head">
+      <h2 id="rcptTitle">영수증으로 정산</h2>
+      <button type="button" class="rcpt-close" id="rcptClose" aria-label="닫기">×</button>
+    </div>
+    <div class="rcpt-start" id="rcptStart">
+      <p>영수증을 평평하게 펴고 금액 부분까지 전부 나오게 찍어 주세요. 읽은 금액·날짜는 저장 전에 고칠 수 있어요.</p>
+      <button type="button" class="btn-primary" id="rcptCameraBtn">📷 카메라로 찍기</button>
+      <button type="button" class="btn-secondary" id="rcptAlbumBtn">🖼 앨범에서 사진 고르기</button>
+    </div>
+    <div class="rcpt-body hidden" id="rcptBody">
+      <div class="rcpt-photo-row">
+        <img id="rcptThumb" alt="찍은 영수증">
+        <div class="rcpt-photo-info">
+          <p class="rcpt-status" id="rcptStatus">글자를 읽는 중이에요…</p>
+          <div class="rcpt-bar" id="rcptBar"><span id="rcptBarFill"></span></div>
+          <div class="rcpt-links">
+            <button type="button" class="rcpt-link" id="rcptRetake">다시 찍기</button>
+            <button type="button" class="rcpt-link" id="rcptAlbum2">앨범에서 고르기</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label-text" for="rcptTotal">총액</label>
+        <div class="amount-field">
+          <input type="text" inputmode="numeric" id="rcptTotal" class="rcpt-total-input" placeholder="읽는 중…">
+          <span class="unit">원</span>
+        </div>
+        <p class="rcpt-hint" id="rcptTotalHint"></p>
+      </div>
+      <div class="field">
+        <label class="label-text" for="rcptDate">날짜</label>
+        <input type="date" id="rcptDate">
+        <p class="rcpt-hint" id="rcptDateHint"></p>
+      </div>
+      <div class="field">
+        <label class="label-text" for="rcptStore">식당</label>
+        <input type="text" id="rcptStore" placeholder="예: 본가김치찌개">
+        <p class="rcpt-hint" id="rcptStoreHint"></p>
+      </div>
+      <p class="section-label">참석 인원 <span id="rcptCount"></span></p>
+      <div class="members-grid" id="rcptMembers"></div>
+      <div class="preview" id="rcptPreview"><p class="empty">총액과 인원을 고르면 1인당 금액이 보여요</p></div>
+      <p class="rcpt-dup hidden" id="rcptDup"></p>
+      <button type="button" class="btn-primary rcpt-go" id="rcptSaveBtn" disabled>이대로 정산하기</button>
+      <button type="button" class="rcpt-link rcpt-detail" id="rcptDetailBtn">사람마다 금액이 다르면 자세히 입력하기 ›</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (function(){
@@ -2618,7 +2767,486 @@
     onFormChange();
     await loadMonth(currentMonthKey);
     initCalendar();
+    initReceipt();
   }
+
+  // =================== 영수증 사진으로 바로 정산 ===================
+  // ---- 영수증 글자 → 총액·날짜·식당 추정 ----
+  const RCPT_TOTAL_KEYS = [
+    // [점수, 공백 뺀 줄에서 찾을 말]  점수가 높을수록 '실제로 낸 돈'에 가까움
+    [9, /(받을|발을|반을|받울)금액/], [9, /결제(금액|액|합계)/], [9, /(카드)?승인금액/], [9, /청구금액/], [9, /실결제/],
+    [8, /총결제/], [8, /합계금액/], [8, /총합계/], [8, /판매합계/], [8, /총(금액|액)/],
+    [7, /합계/], [6, /^(신용)?카드(결제)?[:：]?[\d,.\s원]*$/], [5, /(TOTAL|Total|total)/]
+  ];
+  const RCPT_SKIP = /(부가세|부가가치|과세|면세|공급가|봉사료|할인|거스름|받은금액|받은돈|현금받|포인트|잔액|적립|단가|수량|사업자|전화|TEL|Tel|tel|승인번호|카드번호|가맹점번호|일시불|할부|주소)/;
+  function rcptNumbers(line){
+    // 날짜·시간·전화·카드번호처럼 - : / * 로 이어진 숫자 덩어리는 금액에서 뺌
+    const cleaned = String(line)
+      .replace(/\d+(?:\s*[-:\/*×xX＊]\s*[\d*×xX＊]+)+/g, " ")
+      .replace(/(\d)[Oo]/g, (_, d) => d + "0").replace(/[Oo](\d)/g, (_, d) => "0" + d);
+    const out = [];
+    const re = /(?:₩|W|\\)?\s*(\d{1,3}(?:\s?[,.]\s?\d{3})+|\d{3,7})(?!\d)/g;
+    let m;
+    while((m = re.exec(cleaned))){
+      const n = parseInt(m[1].replace(/\D/g, ""), 10);
+      if(n >= 500 && n <= 5000000) out.push(n);
+    }
+    return out;
+  }
+  function rcptFindTotal(lines){
+    let best = null;
+    lines.forEach((line, i) => {
+      const compact = line.replace(/\s/g, "");
+      let score = 0;
+      RCPT_TOTAL_KEYS.forEach(([s, re]) => { if(s > score && re.test(compact)) score = s; });
+      if(!score) return;
+      if(score < 9 && RCPT_SKIP.test(compact)) return;
+      let nums = rcptNumbers(line);
+      if(nums.length === 0 && lines[i + 1] !== undefined && !/[가-힣]{2,}/.test(lines[i + 1].replace(/원/g, ""))) nums = rcptNumbers(lines[i + 1]);
+      if(nums.length === 0) return;
+      const amount = nums[nums.length - 1];
+      if(!best || score > best.score || (score === best.score && amount > best.amount)) best = { amount, score };
+    });
+    if(best) return { amount: best.amount, sure: best.score >= 7 };
+    // 이름표를 못 찾으면: 두 번 이상 나온 금액 중 가장 큰 것, 없으면 가장 큰 금액
+    const count = {};
+    lines.forEach(line => {
+      if(RCPT_SKIP.test(line.replace(/\s/g, ""))) return;
+      rcptNumbers(line).forEach(n => { count[n] = (count[n] || 0) + 1; });
+    });
+    const all = Object.keys(count).map(Number);
+    if(all.length === 0) return null;
+    const twice = all.filter(n => count[n] >= 2);
+    return { amount: Math.max(...(twice.length ? twice : all)), sure: false };
+  }
+  function rcptFindDate(text, today){
+    const t = String(text).replace(/[,]/g, ".");
+    const cands = [];
+    const re4 = /(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/g;
+    const re2 = /(?:^|[^\d])(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/g;
+    let m;
+    while((m = re4.exec(t))) cands.push([+m[1], +m[2], +m[3]]);
+    while((m = re2.exec(t))) cands.push([2000 + +m[1], +m[2], +m[3]]);
+    const now = today || new Date();
+    for(const [y, mo, d] of cands){
+      if(mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+      const dt = new Date(y, mo - 1, d);
+      if(dt.getMonth() !== mo - 1) continue;
+      const diff = (dt - now) / 86400000;
+      if(diff > 1 || diff < -400) continue;
+      return y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (d < 10 ? "0" : "") + d;
+    }
+    return null;
+  }
+  function rcptFindStore(lines){
+    for(const line of lines){
+      const m = line.match(/(?:상\s*호|가\s*맹\s*점\s*명?|매\s*장\s*명|점\s*포\s*명)\s*[:：]?\s*(.+)$/);
+      if(m){
+        const name = m[1].replace(/(사업자|대표|TEL|Tel|전화).*$/, "").replace(/[^\w가-힣\s()·&-]/g, "").trim();
+        if(/[가-힣]/.test(name) && name.length >= 2 && !/^번호/.test(name)) return name.slice(0, 30);
+      }
+    }
+    // 이름표가 없으면 맨 위 몇 줄 중 한글 이름처럼 보이는 줄을 식당 이름으로 추정
+    for(const line of lines.slice(0, 3)){
+      // 사진 가장자리 얼룩이 글자로 읽혀 앞뒤에 붙는 경우가 있어, 크게 떨어진 조각 중 가장 긴 것만 봄
+      const part = line.split(/\s{3,}/).sort((a, b) => b.length - a.length)[0] || "";
+      const name = part.replace(/[\[\]<>()*]/g, "").trim();
+      if(/^[가-힣][가-힣\s·&]{1,19}$/.test(name) && !/(영수증|고객용|카드|매출|전표|주문서|계산서|감사)/.test(name)) return name;
+    }
+    return null;
+  }
+  function parseReceiptText(text, today){
+    const lines = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const total = rcptFindTotal(lines);
+    return {
+      total: total ? total.amount : null,
+      totalSure: !!(total && total.sure),
+      date: rcptFindDate(text, today),
+      store: rcptFindStore(lines)
+    };
+  }
+
+  // 글자 인식은 브라우저 안에서 Tesseract.js(한국어 모델)로 해요. 키·서버 없이 동작하고, 사진은 밖으로 보내지 않아요.
+  // 처음 한 번 인식 도구와 한국어 데이터(약 1.5MB)를 받고, 그다음부턴 브라우저에 저장된 걸 써요.
+  const TESS_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+  let tessScriptPromise = null;
+  let ocrWorkerPromise = null;
+  let ocrProgressCb = null;
+  function loadTesseract(){
+    if(window.Tesseract) return Promise.resolve();
+    if(!tessScriptPromise){
+      tessScriptPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = TESS_SRC;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => { tessScriptPromise = null; s.remove(); reject(new Error("tesseract-load")); };
+        document.head.appendChild(s);
+      });
+    }
+    return tessScriptPromise;
+  }
+  async function getOcrWorker(){
+    await loadTesseract();
+    if(!ocrWorkerPromise){
+      ocrWorkerPromise = window.Tesseract.createWorker("kor", 1, {
+        logger: m => { if(ocrProgressCb) ocrProgressCb(m); }
+      }).catch(err => { ocrWorkerPromise = null; throw err; });
+    }
+    return ocrWorkerPromise;
+  }
+  function loadImageFile(file){
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+      img.src = url;
+    });
+  }
+  // 사진을 적당한 크기로 줄이고, 그림자·조명 차이를 지운 뒤 흑백 대비를 올려서 인식이 잘 되게 함
+  function prepReceiptCanvas(img){
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const scale = Math.min(2, 1800 / Math.max(iw, ih, 1));
+    const w = Math.max(1, Math.round(iw * scale)), h = Math.max(1, Math.round(ih * scale));
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, w, h);
+    try{
+      const d = ctx.getImageData(0, 0, w, h), p = d.data, n = w * h;
+      const g = new Uint8ClampedArray(n);
+      for(let i = 0, j = 0; j < n; i += 4, j++) g[j] = (p[i] * 299 + p[i+1] * 587 + p[i+2] * 114) / 1000;
+      // 주변 밝기(배경)를 구해서 나눠 주면 그림자 진 쪽 글자도 살아남
+      const r = Math.max(8, Math.round(Math.max(w, h) / 16));
+      const W1 = w + 1, I = new Uint32Array(W1 * (h + 1));
+      for(let y = 0; y < h; y++){
+        let row = 0;
+        for(let x = 0; x < w; x++){ row += g[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; }
+      }
+      const out = new Uint8ClampedArray(n), hist = new Uint32Array(256);
+      for(let y = 0; y < h; y++){
+        const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+        for(let x = 0; x < w; x++){
+          const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+          const sum = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
+          const bg = Math.max(1, sum / ((y1 - y0) * (x1 - x0)));
+          const v = g[y * w + x] / bg * 235;
+          out[y * w + x] = v;
+          hist[out[y * w + x]]++;
+        }
+      }
+      let lo = 0, hi = 255, acc = 0;
+      for(; lo < 254; lo++){ acc += hist[lo]; if(acc > n * 0.01) break; }
+      acc = 0;
+      for(; hi > lo + 1; hi--){ acc += hist[hi]; if(acc > n * 0.01) break; }
+      const span = Math.max(1, hi - lo);
+      for(let i = 0, j = 0; j < n; i += 4, j++){
+        const v = (out[j] - lo) * 255 / span;
+        p[i] = p[i+1] = p[i+2] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+      ctx.putImageData(d, 0, 0);
+    } catch(e){ /* 그대로 인식 */ }
+    return c;
+  }
+
+  const rcpt = { members: [], token: 0, thumbUrl: null, touched: {}, storeSource: "" };
+  const $r = id => document.getElementById(id);
+
+  function rcptSetStatus(text, warn){
+    const el = $r("rcptStatus");
+    el.textContent = text;
+    el.classList.toggle("warn", !!warn);
+  }
+  function rcptSetHint(id, text, warn){
+    const el = $r(id);
+    el.textContent = text || "";
+    el.classList.toggle("warn", !!warn);
+  }
+  function rcptFmtDate(date){
+    if(!date) return "";
+    const [y, m, d] = date.split("-").map(Number);
+    return m + "월 " + d + "일";
+  }
+  function readMonthEntries(date){
+    const [y, m] = date.split("-").map(Number);
+    const key = monthKeyOf(new Date(y, m - 1, 1));
+    if(key === currentMonthKey) return entries;
+    try{ return JSON.parse(localStorage.getItem(STORAGE_PREFIX + key) || "[]") || []; } catch(e){ return []; }
+  }
+  function sameStore(a, b){
+    const x = normName(shortName(a || "")), y = normName(shortName(b || ""));
+    return !!x && !!y && (x.indexOf(y) > -1 || y.indexOf(x) > -1);
+  }
+  function rcptOpen(showStart){
+    $r("rcptOverlay").classList.remove("hidden");
+    $r("rcptFab").classList.add("hidden");
+    document.body.style.overflow = "hidden";
+    $r("rcptStart").classList.toggle("hidden", !showStart);
+    $r("rcptBody").classList.toggle("hidden", !!showStart);
+  }
+  function rcptClose(){
+    rcpt.token++;
+    $r("rcptOverlay").classList.add("hidden");
+    $r("rcptFab").classList.remove("hidden");
+    document.body.style.overflow = "";
+    if(rcpt.thumbUrl){ URL.revokeObjectURL(rcpt.thumbUrl); rcpt.thumbUrl = null; }
+    $r("rcptThumb").removeAttribute("src");
+  }
+  function rcptRenderMembers(){
+    const grid = $r("rcptMembers");
+    grid.innerHTML = "";
+    rcpt.members.forEach(m => {
+      const chip = document.createElement("div");
+      chip.className = "member-chip" + (m.checked ? " checked" : "");
+      const label = document.createElement("label");
+      label.className = "chip-label";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = m.checked;
+      cb.addEventListener("change", () => {
+        m.checked = cb.checked;
+        chip.classList.toggle("checked", m.checked);
+        rcptUpdate();
+      });
+      const span = document.createElement("span");
+      span.textContent = m.name;
+      label.appendChild(cb);
+      label.appendChild(span);
+      chip.appendChild(label);
+      grid.appendChild(chip);
+    });
+  }
+  function rcptChecked(){ return rcpt.members.filter(m => m.checked); }
+  function rcptUpdate(){
+    const total = parseAmount($r("rcptTotal").value) || 0;
+    const date = $r("rcptDate").value;
+    const checked = rcptChecked();
+    $r("rcptCount").textContent = checked.length ? "(" + checked.length + "명)" : "";
+    const preview = $r("rcptPreview");
+    const btn = $r("rcptSaveBtn");
+    if(total <= 0 || checked.length === 0 || !date){
+      preview.innerHTML = '<p class="empty">' + (date ? "총액과 인원을 고르면 1인당 금액이 보여요" : "날짜를 골라 주세요") + '</p>';
+      btn.disabled = true;
+      btn.textContent = "이대로 정산하기";
+    } else {
+      const split = calculateSplit(total, checked.map(m => ({ name: m.name, direct: false, directAmount: null })));
+      let html = "";
+      split.forEach(s => { html += '<div class="preview-row"><span>' + escapeHtml(s.name) + '</span><span class="amount">' + won(s.amount) + '</span></div>'; });
+      html += '<div class="preview-total"><span>합계</span><span>' + won(split.reduce((a, b) => a + b.amount, 0)) + '</span></div>';
+      preview.innerHTML = html;
+      btn.disabled = false;
+      btn.textContent = "이대로 정산하기 · 1인 " + won(split[0].amount);
+    }
+    // 같은 날 이미 저장된 내역이 있으면 알려 줌 (같은 영수증 두 번 저장 방지)
+    const dup = $r("rcptDup");
+    const same = date ? readMonthEntries(date).filter(e => e.date === date) : [];
+    if(same.length){
+      const twin = same.find(e => e.total === total);
+      dup.textContent = rcptFmtDate(date) + "에 이미 저장된 내역이 있어요: " +
+        same.map(e => (e.restaurant || "식당 미입력") + " " + won(e.total)).join(", ") +
+        (twin ? ". 같은 영수증이면 다시 저장하지 마세요." : ". 다른 결제라면 그대로 저장해도 돼요.");
+      dup.classList.remove("hidden");
+    } else {
+      dup.classList.add("hidden");
+    }
+  }
+  // 날짜에 맞춰 점심달력 식당을 제안 (직접 고쳐 쓴 이름은 건드리지 않음)
+  function rcptSuggestStore(fromReceipt){
+    if(rcpt.touched.store) return;
+    const date = $r("rcptDate").value;
+    const cal = date ? calEntryFor(date) : null;
+    let name = "", source = "";
+    if(fromReceipt && cal && sameStore(fromReceipt, cal.n)){ name = cal.n; source = "영수증과 점심달력이 같은 식당이에요."; }
+    else if(fromReceipt){ name = fromReceipt; source = "영수증에서 읽은 이름이에요. 틀리면 고쳐 주세요."; }
+    else if(cal){ name = cal.n; source = "점심달력에 정해진 식당이에요. 다른 곳이면 고쳐 주세요."; }
+    $r("rcptStore").value = name;
+    rcpt.storeSource = fromReceipt || "";
+    rcptSetHint("rcptStoreHint", source);
+  }
+  function rcptResetFields(){
+    rcpt.touched = {};
+    rcpt.members = masterMembers.map(m => ({ name: m.name, checked: !!m.defaultChecked }));
+    $r("rcptTotal").value = "";
+    $r("rcptTotal").placeholder = "읽는 중…";
+    $r("rcptDate").value = dateStr(new Date());
+    rcptSetHint("rcptTotalHint", "");
+    rcptSetHint("rcptDateHint", "");
+    rcptSuggestStore(null);
+    rcptRenderMembers();
+    rcptUpdate();
+  }
+  async function rcptHandleFile(file){
+    if(!file) return;
+    const token = ++rcpt.token;
+    rcptOpen(false);
+    if(rcpt.thumbUrl){ URL.revokeObjectURL(rcpt.thumbUrl); rcpt.thumbUrl = null; }
+    rcptResetFields();
+    $r("rcptBar").classList.remove("done");
+    $r("rcptBarFill").style.width = "4%";
+    rcptSetStatus("사진을 준비하는 중이에요…");
+    let loaded;
+    try{
+      loaded = await loadImageFile(file);
+    } catch(e){
+      if(token !== rcpt.token) return;
+      $r("rcptBar").classList.add("done");
+      rcptSetStatus("사진을 열지 못했어요. 다시 찍거나 금액을 직접 입력해 주세요.", true);
+      $r("rcptTotal").placeholder = "예: 48,000";
+      return;
+    }
+    if(token !== rcpt.token){ URL.revokeObjectURL(loaded.url); return; }
+    rcpt.thumbUrl = loaded.url;
+    $r("rcptThumb").src = loaded.url;
+    rcptSetStatus("글자 인식 도구를 준비하는 중이에요… (처음 한 번은 조금 걸려요)");
+    ocrProgressCb = m => {
+      if(token !== rcpt.token) return;
+      if(m.status === "recognizing text"){
+        rcptSetStatus("영수증 글자를 읽는 중이에요… " + Math.round((m.progress || 0) * 100) + "%");
+        $r("rcptBarFill").style.width = (30 + Math.round((m.progress || 0) * 70)) + "%";
+      } else if(typeof m.progress === "number"){
+        $r("rcptBarFill").style.width = Math.max(4, Math.round(m.progress * 30)) + "%";
+      }
+    };
+    let text = "";
+    try{
+      const canvas = prepReceiptCanvas(loaded.img);
+      const worker = await getOcrWorker();
+      if(token !== rcpt.token) return;
+      const res = await worker.recognize(canvas);
+      text = (res && res.data && res.data.text) || "";
+    } catch(e){
+      if(token !== rcpt.token) return;
+      $r("rcptBar").classList.add("done");
+      rcptSetStatus("글자 인식을 하지 못했어요. 인터넷 연결을 확인하거나 금액을 직접 입력해 주세요.", true);
+      $r("rcptTotal").placeholder = "예: 48,000";
+      return;
+    }
+    if(token !== rcpt.token) return;
+    $r("rcptBar").classList.add("done");
+    rcptApplyResult(parseReceiptText(text, new Date()));
+  }
+  function rcptApplyResult(r){
+    $r("rcptTotal").placeholder = "예: 48,000";
+    if(!rcpt.touched.total){
+      if(r.total){
+        $r("rcptTotal").value = r.total.toLocaleString("ko-KR");
+        rcptSetHint("rcptTotalHint", r.totalSure ? "영수증의 결제·합계 금액을 읽었어요. 맞는지 한 번 확인해 주세요." : "합계 줄을 확실히 못 찾아서 가장 그럴듯한 금액을 넣었어요. 꼭 확인해 주세요.", !r.totalSure);
+      } else {
+        rcptSetHint("rcptTotalHint", "금액을 읽지 못했어요. 직접 입력해 주세요.", true);
+      }
+    }
+    if(!rcpt.touched.date){
+      if(r.date){
+        $r("rcptDate").value = r.date;
+        rcptSetHint("rcptDateHint", "영수증 날짜예요.");
+      } else {
+        rcptSetHint("rcptDateHint", "영수증에서 날짜를 못 찾아 오늘 날짜를 넣었어요.", true);
+      }
+    }
+    rcptSuggestStore(r.store);
+    if(r.total && r.totalSure) rcptSetStatus("다 읽었어요. 금액·날짜·인원을 확인하고 정산하세요.");
+    else if(r.total) rcptSetStatus("다 읽었어요. 금액이 맞는지 꼭 확인해 주세요.", true);
+    else rcptSetStatus("금액을 찾지 못했어요. 직접 입력하거나 더 밝게 다시 찍어 주세요.", true);
+    rcptUpdate();
+  }
+  async function rcptGoToMonth(date){
+    const [y, m] = date.split("-").map(Number);
+    if(monthKeyOf(new Date(y, m - 1, 1)) !== currentMonthKey){
+      const delta = (y - currentMonthDate.getFullYear()) * 12 + (m - 1 - currentMonthDate.getMonth());
+      await switchMonth(delta);
+    }
+  }
+  async function rcptSave(){
+    const total = parseAmount($r("rcptTotal").value) || 0;
+    const date = $r("rcptDate").value;
+    const restaurant = $r("rcptStore").value.trim();
+    const checked = rcptChecked();
+    if(total <= 0 || checked.length === 0 || !date) return;
+    await rcptGoToMonth(date);
+    const id = genId();
+    const splits = calculateSplit(total, checked.map(m => ({ name: m.name, direct: false, directAmount: null })));
+    entries.push({ id, date, restaurant, total, splits });
+    await persistMonth(currentMonthKey);
+    if(restaurant) addVisitedRestaurant(restaurant);
+    openEntryId = id;
+    renderEntries();
+    renderSummary();
+    rcptClose();
+    switchTab("history");
+    showToast(rcptFmtDate(date) + " 점심값을 정산에 넣었어요");
+    const row = document.querySelector('.entry-top[data-id="' + id + '"]');
+    if(row && row.parentElement){
+      row.parentElement.classList.add("rcpt-new");
+      try{ row.parentElement.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){ row.parentElement.scrollIntoView(); }
+    }
+  }
+  // 사람마다 금액이 다를 때: 읽은 값을 원래 입력 화면으로 넘겨서 '직접입력'으로 나누게 함
+  async function rcptToForm(){
+    const total = parseAmount($r("rcptTotal").value) || 0;
+    const date = $r("rcptDate").value;
+    const restaurant = $r("rcptStore").value.trim();
+    const picked = {};
+    rcpt.members.forEach(m => { picked[m.name] = m.checked; });
+    if(editingId) resetForm();
+    if(date) await rcptGoToMonth(date);
+    if(date) document.getElementById("dateInput").value = date;
+    document.getElementById("restaurantInput").value = restaurant;
+    autoFilledName = "";
+    refreshCalHint();
+    document.getElementById("totalInput").value = total ? total.toLocaleString("ko-KR") : "";
+    membersState.forEach(m => { if(m.name in picked){ m.checked = picked[m.name]; m.direct = false; m.directAmount = null; } });
+    renderMembersGrid();
+    renderSplitList();
+    onFormChange();
+    rcptClose();
+    switchTab("input");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("읽은 내용을 입력 화면에 넣었어요");
+  }
+  function rcptPick(input){
+    input.value = "";
+    input.click();
+  }
+  function initReceipt(){
+    const cam = $r("rcptCameraInput"), album = $r("rcptAlbumInput");
+    [cam, album].forEach(inp => inp.addEventListener("change", () => {
+      const f = inp.files && inp.files[0];
+      if(f) rcptHandleFile(f);
+    }));
+    $r("rcptFab").addEventListener("click", () => rcptPick(cam));
+    $r("rcptOpenBtn").addEventListener("click", () => rcptPick(cam));
+    $r("rcptCameraBtn").addEventListener("click", () => rcptPick(cam));
+    $r("rcptAlbumBtn").addEventListener("click", () => rcptPick(album));
+    $r("rcptRetake").addEventListener("click", () => rcptPick(cam));
+    $r("rcptAlbum2").addEventListener("click", () => rcptPick(album));
+    $r("rcptClose").addEventListener("click", rcptClose);
+    $r("rcptOverlay").addEventListener("click", e => { if(e.target === $r("rcptOverlay")) rcptClose(); });
+    document.addEventListener("keydown", e => { if(e.key === "Escape" && !$r("rcptOverlay").classList.contains("hidden")) rcptClose(); });
+    const totalEl = $r("rcptTotal");
+    totalEl.addEventListener("input", () => {
+      const digits = totalEl.value.replace(/[^0-9]/g, "");
+      totalEl.value = digits === "" ? "" : parseInt(digits, 10).toLocaleString("ko-KR");
+      rcpt.touched.total = true;
+      rcptSetHint("rcptTotalHint", "");
+      rcptUpdate();
+    });
+    $r("rcptDate").addEventListener("change", () => {
+      rcpt.touched.date = true;
+      rcptSetHint("rcptDateHint", "");
+      rcptSuggestStore(rcpt.storeSource || null);
+      rcptUpdate();
+    });
+    $r("rcptStore").addEventListener("input", () => {
+      rcpt.touched.store = true;
+      rcptSetHint("rcptStoreHint", "");
+    });
+    $r("rcptSaveBtn").addEventListener("click", rcptSave);
+    $r("rcptDetailBtn").addEventListener("click", rcptToForm);
+    // 홈 화면 바로가기용: 주소 끝에 #receipt 를 붙여 열면 영수증 화면부터 띄움
+    if(location.hash === "#receipt"){ rcptResetFields(); rcptOpen(true); }
+  }
+
 
   init();
 })();
