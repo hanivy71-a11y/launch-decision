@@ -897,24 +897,6 @@
   .btn-danger-outline:hover{ border-color: var(--danger); color: var(--danger); }
 
   /* ---- 영수증 사진으로 바로 정산 ---- */
-  .app{ padding-bottom: 104px; }
-  .rcpt-fab{
-    position: fixed;
-    right: max(16px, calc(50% - 224px));
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    z-index: 20;
-    display:flex; align-items:center; gap:6px;
-    padding: 13px 18px;
-    border: none;
-    border-radius: 28px;
-    background: var(--primary);
-    color: var(--on-primary);
-    font-size: 15px;
-    font-weight: 800;
-    box-shadow: 0 6px 18px rgba(20, 60, 130, 0.28);
-    cursor: pointer;
-  }
-  .rcpt-fab:active{ transform: scale(0.97); }
   .rcpt-file{ position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0; }
   .rcpt-open-btn{
     width:100%;
@@ -1165,7 +1147,6 @@
 
 <div class="toast" id="toast"></div>
 <!-- 영수증 사진으로 바로 정산 -->
-<button type="button" class="rcpt-fab" id="rcptFab" aria-label="영수증 사진으로 정산">📷 영수증 정산</button>
 <input type="file" accept="image/*" capture="environment" id="rcptCameraInput" class="rcpt-file" tabindex="-1" aria-hidden="true">
 <input type="file" accept="image/*" id="rcptAlbumInput" class="rcpt-file" tabindex="-1" aria-hidden="true">
 <div class="rcpt-overlay hidden" id="rcptOverlay" role="dialog" aria-modal="true" aria-labelledby="rcptTitle">
@@ -2980,7 +2961,6 @@
   }
   function rcptOpen(showStart){
     $r("rcptOverlay").classList.remove("hidden");
-    $r("rcptFab").classList.add("hidden");
     document.body.style.overflow = "hidden";
     $r("rcptStart").classList.toggle("hidden", !showStart);
     $r("rcptBody").classList.toggle("hidden", !!showStart);
@@ -2988,7 +2968,6 @@
   function rcptClose(){
     rcpt.token++;
     $r("rcptOverlay").classList.add("hidden");
-    $r("rcptFab").classList.remove("hidden");
     document.body.style.overflow = "";
     if(rcpt.thumbUrl){ URL.revokeObjectURL(rcpt.thumbUrl); rcpt.thumbUrl = null; }
     $r("rcptThumb").removeAttribute("src");
@@ -3214,7 +3193,6 @@
       const f = inp.files && inp.files[0];
       if(f) rcptHandleFile(f);
     }));
-    $r("rcptFab").addEventListener("click", () => rcptPick(cam));
     $r("rcptOpenBtn").addEventListener("click", () => rcptPick(cam));
     $r("rcptCameraBtn").addEventListener("click", () => rcptPick(cam));
     $r("rcptAlbumBtn").addEventListener("click", () => rcptPick(album));
