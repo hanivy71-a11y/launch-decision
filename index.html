@@ -450,6 +450,12 @@
   .entry-main{ display:flex; flex-direction:column; gap:2px; }
   .entry-date{ font-size: 11.5px; color: var(--muted); font-weight:600; }
   .entry-name{ font-size: 14px; font-weight:700; }
+  .entry-stars{ color:#E9A81B; font-size:12px; letter-spacing:1px; font-weight:400; margin-left:4px; }
+  .star-rating{ display:flex; align-items:center; gap:2px; }
+  .star-rating button{ background:none; border:none; padding:2px 3px; font-size:30px; line-height:1; color:var(--border); cursor:pointer; }
+  .star-rating button.on{ color:#E9A81B; }
+  .star-rating button.star-clear{ font-size:12px; color:var(--muted); margin-left:8px; text-decoration:underline; }
+  .rating-optional{ font-weight:400; color:var(--muted); font-size:12px; }
   .entry-right{ display:flex; align-items:center; gap:10px; }
   .entry-amount{ font-size: 14px; font-weight:700; font-variant-numeric: tabular-nums; }
   .entry-toggle{ font-size: 11px; color: var(--muted); transform: rotate(0deg); transition: transform .15s; }
@@ -1051,6 +1057,10 @@
       <p class="split-hint hidden" id="calHint">📅 점심달력에 정해진 식당이에요. 다른 곳이면 바꿔 쓰세요.</p>
     </div>
     <div class="field">
+      <label class="label-text">평점 <span class="rating-optional">(선택 · 별 1~5개)</span></label>
+      <div class="star-rating" id="ratingInput" role="radiogroup" aria-label="식당 평점"></div>
+    </div>
+    <div class="field">
       <label class="label-text">총액</label>
       <div class="amount-field">
         <input type="text" inputmode="numeric" id="totalInput" placeholder="예: 48,000">
@@ -1189,6 +1199,10 @@
         <label class="label-text" for="rcptStore">식당</label>
         <input type="text" id="rcptStore" placeholder="예: 본가김치찌개">
         <p class="rcpt-hint" id="rcptStoreHint"></p>
+      </div>
+      <div class="field">
+        <label class="label-text">평점 <span class="rating-optional">(선택 · 별 1~5개)</span></label>
+        <div class="star-rating" id="rcptRating" role="radiogroup" aria-label="식당 평점"></div>
       </div>
       <p class="section-label">참석 인원 <span id="rcptCount"></span></p>
       <div class="members-grid" id="rcptMembers"></div>
@@ -2236,8 +2250,35 @@
     const { total, restaurant, date } = readForm();
     const checkedMembers = getCheckedMembers();
     const splits = calculateSplit(total, checkedMembers);
-    return { id: idToUse, date, restaurant, total, splits };
+    return { id: idToUse, date, restaurant, total, splits, rating: ratingState.ratingInput || 0 };
   }
+
+  // ---- 별점 (1~5개, 0 = 안 매김) ----
+  const ratingState = { ratingInput: 0, rcptRating: 0 };
+  function renderStars(id){
+    const box = document.getElementById(id);
+    if(!box) return;
+    const v = ratingState[id] || 0;
+    let html = "";
+    for(let i = 1; i <= 5; i++){
+      html += '<button type="button" role="radio" aria-checked="' + (i === v) + '" aria-label="별 ' + i + '개" data-star="' + i + '"' + (i <= v ? ' class="on"' : '') + '>★</button>';
+    }
+    if(v) html += '<button type="button" class="star-clear" data-star="0">지우기</button>';
+    box.innerHTML = html;
+  }
+  function setRating(id, v){ ratingState[id] = v || 0; renderStars(id); }
+  function initStars(id){
+    const box = document.getElementById(id);
+    if(!box) return;
+    box.addEventListener("click", e => {
+      const b = e.target.closest("[data-star]");
+      if(!b) return;
+      const n = parseInt(b.getAttribute("data-star"), 10) || 0;
+      setRating(id, ratingState[id] === n ? 0 : n);
+    });
+    renderStars(id);
+  }
+  function starText(n){ return n ? "★".repeat(n) + "☆".repeat(5 - n) : ""; }
 
   // ---- Storage: 월별 내역 (개인 기기에 저장) ----
   async function loadMonth(key){
@@ -2277,7 +2318,7 @@
         '<div class="entry-top" data-id="' + entry.id + '">' +
           '<div class="entry-main">' +
             '<span class="entry-date">' + parseInt(m,10) + '월 ' + parseInt(d,10) + '일</span>' +
-            '<span class="entry-name">' + escapeHtml(entry.restaurant || "식당 미입력") + '</span>' +
+            '<span class="entry-name">' + escapeHtml(entry.restaurant || "식당 미입력") + (entry.rating ? '<span class="entry-stars" aria-label="평점 ' + entry.rating + '점">' + starText(entry.rating) + '</span>' : '') + '</span>' +
           '</div>' +
           '<div class="entry-right">' +
             '<span class="entry-amount">' + won(entry.total) + '</span>' +
@@ -2353,6 +2394,7 @@
     autoFilledName = "";
     document.getElementById("calHint").classList.add("hidden");
     document.getElementById("totalInput").value = toDisplayNum(entry.total);
+    setRating("ratingInput", entry.rating || 0);
 
     updateFormModeUI();
     onFormChange();
@@ -2530,6 +2572,7 @@
     document.getElementById("totalInput").value = "";
     document.getElementById("addMemberForm").classList.add("hidden");
     document.getElementById("newMemberName").value = "";
+    setRating("ratingInput", 0);
     buildFormMembersFromMaster();
     renderMembersGrid();
     renderSplitList();
@@ -2599,6 +2642,8 @@
   }
 
   async function init(){
+    initStars("ratingInput");
+    initStars("rcptRating");
     loadNaverMaps();
     migrateRename("이윤정", "김윤정");
     loadVisited();
@@ -3056,6 +3101,7 @@
     $r("rcptDate").value = dateStr(new Date());
     rcptSetHint("rcptTotalHint", "");
     rcptSetHint("rcptDateHint", "");
+    setRating("rcptRating", 0);
     rcptSuggestStore(null);
     rcptRenderMembers();
     rcptUpdate();
@@ -3150,7 +3196,7 @@
     await rcptGoToMonth(date);
     const id = genId();
     const splits = calculateSplit(total, checked.map(m => ({ name: m.name, direct: false, directAmount: null })));
-    entries.push({ id, date, restaurant, total, splits });
+    entries.push({ id, date, restaurant, total, splits, rating: ratingState.rcptRating || 0 });
     await persistMonth(currentMonthKey);
     if(restaurant) addVisitedRestaurant(restaurant);
     openEntryId = id;
@@ -3179,6 +3225,7 @@
     autoFilledName = "";
     refreshCalHint();
     document.getElementById("totalInput").value = total ? total.toLocaleString("ko-KR") : "";
+    setRating("ratingInput", ratingState.rcptRating || 0);
     membersState.forEach(m => { if(m.name in picked){ m.checked = picked[m.name]; m.direct = false; m.directAmount = null; } });
     renderMembersGrid();
     renderSplitList();
