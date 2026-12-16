@@ -2827,12 +2827,17 @@
         if(/[가-힣]/.test(name) && name.length >= 2 && !/^번호/.test(name)) return name.slice(0, 30);
       }
     }
-    // 이름표가 없으면 맨 위 몇 줄 중 한글 이름처럼 보이는 줄을 식당 이름으로 추정
-    for(const line of lines.slice(0, 3)){
-      // 사진 가장자리 얼룩이 글자로 읽혀 앞뒤에 붙는 경우가 있어, 크게 떨어진 조각 중 가장 긴 것만 봄
-      const part = line.split(/\s{3,}/).sort((a, b) => b.length - a.length)[0] || "";
-      const name = part.replace(/[\[\]<>()*]/g, "").trim();
-      if(/^[가-힣][가-힣\s·&]{1,19}$/.test(name) && !/(영수증|고객용|카드|매출|전표|주문서|계산서|감사)/.test(name)) return name;
+    // 이름표가 없으면 맨 위 몇 줄에서 식당 이름처럼 보이는 한글 덩어리를 찾음
+    // 예: "[영수증]  아우네부대찌개" → 띄어쓰기가 한 칸으로 읽히거나 괄호가 | 1 로 읽혀도 '영수증' 머리말만 떼고 이름을 남김
+    const LABEL = /(영\s*수\s*증|고\s*객\s*용|가\s*맹\s*점\s*용|신\s*용\s*카\s*드|카\s*드\s*매\s*출|매\s*출\s*전\s*표|주\s*문\s*서|계\s*산\s*서|간\s*이|감\s*사\s*합\s*니\s*다|RECEIPT|Receipt|receipt)/g;
+    // 사업자번호·대표자·전화·주소 줄은 이름 후보에서 뺌
+    const NOT_NAME = /(사업자|대표|전화|TEL|Tel|tel|주소|\d+\s*번\s*길|\d+\s*층|\d{3}-?\d{2}-?\d{5}|\d{9,})/;
+    for(const line of lines.slice(0, 4)){
+      if(NOT_NAME.test(line)) continue;
+      const cleaned = line.replace(LABEL, " ").replace(/[\[\]<>(){}|*#=~_'"`:;!]/g, " ");
+      const runs = cleaned.match(/[가-힣][가-힣·&]*(?:\s[가-힣][가-힣·&]*)*/g) || [];
+      const best = runs.map(s => s.trim()).filter(s => s.replace(/\s/g, "").length >= 2).sort((a, b) => b.length - a.length)[0];
+      if(best) return best.slice(0, 30);
     }
     return null;
   }
